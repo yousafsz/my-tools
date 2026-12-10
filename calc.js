@@ -14,9 +14,9 @@
     { id: "other", label: "Other / not sure", mode: "liquid", exponent: 0.5, min: null, max: null,
       info: "Uses the standard square-root rule. Check your nozzle maker's chart if you can." },
     { id: "lowmist", label: "Low pressure mist nozzle", mode: "liquid", exponent: 0.5, min: 2, max: 25,
-      info: "Small mist nozzle for outdoor cooling and misting. Usual pressure 2 to 25 bar." },
+      info: "Small mist nozzle for outdoor cooling and misting. Orifice 0.1 to 0.8 mm, usual pressure 2 to 25 bar. Enter the flow for your orifice size from the maker's chart." },
     { id: "fog", label: "High pressure fog nozzle", mode: "liquid", exponent: 0.5, min: 20, max: 100,
-      info: "Very small orifice (0.1 to 0.5 mm) for fog, cooling and humidifying. Usual pressure 20 to 100 bar." },
+      info: "Very small orifice (0.1 to 0.5 mm) for fog, cooling and humidifying. Usual pressure 20 to 100 bar. Enter the flow for your orifice size from the maker's chart." },
     { id: "fullcone", label: "Full cone nozzle", mode: "liquid", exponent: 0.46, min: 0.5, max: 6,
       info: "Round, solid spray. Exponent 0.46 is measured from the TopGadgets.pk full cone data sheet, which covers 0.5 to 6 bar." },
     { id: "flatjet", label: "Flat jet (flat fan) nozzle", mode: "liquid", exponent: 0.5, min: null, max: 80,
@@ -40,6 +40,30 @@
     { id: "wind", label: "Wind jet nozzle (air)", mode: "air", exponent: null, min: null, max: null,
       info: "This nozzle blows air, not liquid. Liquid flow rules do not apply." }
   ];
+
+  // Full cone nozzle flow at 3 bar, in L/min, by thread and orifice (mm).
+  // Source: the TopGadgets.pk full cone nozzle data sheet. Left out on purpose because the sheet
+  // has errors in them: 1/2 inch 6.7 mm and 3/4 inch 6.7 mm. Add them back once the sheet is fixed.
+  var FULL_CONE_AT_3_BAR = {
+    "1/8": [[0.8, 0.74], [1.2, 1.1], [1.5, 2.2], [1.6, 2.6], [2.0, 2.9], [2.3, 4.8], [2.4, 4.8], [2.8, 6.1], [3.6, 11.2], [4.0, 14.9]],
+    "1/4": [[0.8, 0.74], [1.2, 1.5], [1.5, 2.2], [2.0, 2.9], [2.4, 4.8], [2.6, 7.1], [3.0, 7.4], [3.2, 9.3], [3.6, 11.2]],
+    "3/8": [[1.5, 1.1], [2.0, 3.7], [2.4, 4.8], [2.6, 7.1], [3.2, 9.3], [3.6, 11.2], [4.0, 14.9]],
+    "1/2": [[1.5, 2.2], [2.0, 2.9], [2.4, 4.8], [3.2, 7.4], [3.6, 11.2], [4.0, 14.9], [4.6, 18.6], [5.2, 24], [6.2, 30]],
+    "3/4": [[2.0, 2.2], [3.0, 7.4]]
+  };
+
+  function fullConeThreads() {
+    return Object.keys(FULL_CONE_AT_3_BAR);
+  }
+  function fullConeOrifices(thread) {
+    return (FULL_CONE_AT_3_BAR[thread] || []).map(function (r) { return r[0]; });
+  }
+  // Flow in L/min at 3 bar for a thread and orifice, or null if the pair is not on the data sheet.
+  function fullConeFlow(thread, orificeMm) {
+    var list = FULL_CONE_AT_3_BAR[thread] || [];
+    for (var i = 0; i < list.length; i++) if (list[i][0] === orificeMm) return list[i][1];
+    return null;
+  }
 
   function getType(id) {
     for (var i = 0; i < NOZZLE_TYPES.length; i++) if (NOZZLE_TYPES[i].id === id) return NOZZLE_TYPES[i];
@@ -105,6 +129,9 @@
     ACRE_IN_HA: ACRE_IN_HA,
     NOZZLE_TYPES: NOZZLE_TYPES,
     getType: getType,
+    fullConeThreads: fullConeThreads,
+    fullConeOrifices: fullConeOrifices,
+    fullConeFlow: fullConeFlow,
     flowAtPressure: flowAtPressure,
     pressureForFlow: pressureForFlow,
     toBar: toBar,

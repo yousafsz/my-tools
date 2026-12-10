@@ -8,6 +8,7 @@
 <style>
   :root { --green:#1b6b3a; --ink:#1d2a22; --line:#d5ddd8; --bg:#f4f7f5; }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body { margin:0; font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
   header, main, footer { max-width:760px; margin:0 auto; padding:0 16px; }
   header { padding-top:28px; }
@@ -42,6 +43,11 @@
       <div><label for="n-type">Nozzle type</label><select id="n-type"></select></div>
       <div><label for="n-exp">Pressure exponent</label><input id="n-exp" type="number" inputmode="decimal" min="0.1" max="1" step="0.01" value="0.5"></div>
     </div>
+    <div class="grid" id="o-box" hidden>
+      <div><label for="o-thread">Thread (inch)</label><select id="o-thread"></select></div>
+      <div><label for="o-ap">Orifice size (mm)</label><select id="o-ap"></select></div>
+    </div>
+    <p class="note" id="o-info" aria-live="polite"></p>
     <p class="note" id="n-info" aria-live="polite"></p>
     <p class="note">Exponent 0.5 is the standard square-root rule. You can change it if your nozzle maker gives a different figure.</p>
   </section>
@@ -142,6 +148,12 @@
   }
 
   function type() { return C.getType($("n-type").value); }
+  // Empty boxes get a calm hint. Zero or negative numbers get the red error.
+  function incomplete(id, vals) {
+    var empty = vals.some(function (v) { return isNaN(v); });
+    if (empty) return show(id, ["Fill in the boxes above to see the answer."]);
+    bad(id, "Enter numbers above zero in all boxes, including the pressure exponent.");
+  }
   // Air and air-and-liquid nozzles do not follow the pressure rule, so tools 1 and 2 give no number for them.
   function notLiquid(id) {
     var t = type();
@@ -156,7 +168,7 @@
   function a() {
     if (notLiquid("a-out")) return;
     var f = num("a-flow"), rp = num("a-rp"), np = num("a-np"), n = num("n-exp"), u = $("a-pu").value;
-    if (!positive(f, rp, np, n)) return bad("a-out", "Enter numbers above zero in all boxes, including the pressure exponent.");
+    if (!positive(f, rp, np, n)) return incomplete("a-out", [f, rp, np, n]);
     var q = C.flowAtPressure(f, rp, np, n);
     show("a-out", ["At ", np + " " + u + " the nozzle gives ",
       { tag: "strong", text: fmt(q) + " " + $("a-fu").value }, "."].concat([warn(type(), "the new pressure", np, u), warn(type(), "the rated pressure", rp, u)].filter(Boolean)));
@@ -164,16 +176,47 @@
   function b() {
     if (notLiquid("b-out")) return;
     var f = num("b-flow"), rp = num("b-rp"), w = num("b-want"), n = num("n-exp"), u = $("b-pu").value;
-    if (!positive(f, rp, w, n)) return bad("b-out", "Enter numbers above zero in all boxes, including the pressure exponent.");
+    if (!positive(f, rp, w, n)) return incomplete("b-out", [f, rp, w, n]);
     var p = C.pressureForFlow(f, rp, w, n);
     show("b-out", ["Set the pressure to ", { tag: "strong", text: fmt(p) + " " + u }, "."]
       .concat([warn(type(), "the pressure needed", p, u), warn(type(), "the rated pressure", rp, u)].filter(Boolean)));
   }
-  function pickType() {
+  function setVal(id, v) { $(id).value = v; }
+  // Full cone only: load the flow for a thread and orifice from the TopGadgets.pk data sheet (at 3 bar).
+  function loadOrifice() {
+    var th = $("o-thread").value, ap = parseFloat($("o-ap").value), flow = C.fullConeFlow(th, ap);
+    if (flow == null) return;
+    ["a", "b"].forEach(function (p) {
+      setVal(p + "-flow", flow); setVal(p + "-rp", 3); setVal(p + "-pu", "bar");
+    });
+    setVal("a-fu", "L/min");
+    $("o-info").textContent = "From the TopGadgets.pk full cone data sheet: " + th + "″ thread, " + ap +
+      " mm orifice gives " + flow + " L/min at 3 bar.";
+    a(); b();
+  }
+  function fillOrifices() {
+    var sel = $("o-ap");
+    sel.textContent = "";
+    C.fullConeOrifices($("o-thread").value).forEach(function (mm) {
+      var o = document.createElement("option");
+      o.value = mm; o.textContent = mm.toFixed(1);
+      sel.appendChild(o);
+    });
+    loadOrifice();
+  }
+  function pickType(userChange) {
     var t = type();
     if (t.exponent != null) $("n-exp").value = t.exponent;
     $("n-exp").disabled = t.mode !== "liquid";
     $("n-info").textContent = t.info;
+    $("o-box").hidden = t.id !== "fullcone";
+    $("o-info").textContent = "";
+    if (t.id === "fullcone") fillOrifices();
+    else if (userChange === true) {
+      // Do not leave example numbers from another nozzle on screen. The owner enters the real chart values.
+      ["a-flow", "a-rp", "a-np", "b-flow", "b-rp", "b-want"].forEach(function (id) { setVal(id, ""); });
+      $("o-info").textContent = "Enter the rated flow and pressure from your nozzle's chart (for the orifice size you have).";
+    }
     a(); b();
   }
   C.NOZZLE_TYPES.forEach(function (t) {
@@ -181,7 +224,15 @@
     o.value = t.id; o.textContent = t.label;
     $("n-type").appendChild(o);
   });
-  $("n-type").addEventListener("change", pickType);
+  C.fullConeThreads().forEach(function (th) {
+    var o = document.createElement("option");
+    o.value = th; o.textContent = th + "″";
+    $("o-thread").appendChild(o);
+  });
+  $("o-thread").value = "1/4";
+  $("o-thread").addEventListener("change", fillOrifices);
+  $("o-ap").addEventListener("change", loadOrifice);
+  $("n-type").addEventListener("change", function () { pickType(true); });
   $("n-exp").addEventListener("input", function () { a(); b(); });
   function c() {
     var f = num("c-flow"), s = num("c-speed"), sp = num("c-space");

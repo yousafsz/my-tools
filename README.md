@@ -6,7 +6,7 @@ Small free tools, built by [TopGadgets.pk](https://topgadgets.pk).
 
 Open `index.html` in any browser. No install, no internet needed after the page loads.
 
-- **Nozzle type** – pick from 13 types (mist, fog, full cone, flat jet, flood jet, spiral, cleaning, multi jet, oil burner, fine atomizing, two fluid, dry fog, wind jet). It sets the pressure rule and warns if your pressure is unusual for that type. Two fluid, dry fog and wind jet nozzles use air, so the liquid rule is not applied to them.
+- **Nozzle type** – pick from 13 types (mist, fog, full cone, flat jet, flood jet, spiral, cleaning, multi jet, oil burner, fine atomizing, two fluid, dry fog, wind jet). It sets the pressure rule and warns if your pressure is unusual for that type. Two fluid, dry fog and wind jet nozzles use air, so the liquid rule is not applied to them. For full cone nozzles you can also pick the thread and orifice size, and the tool loads the flow from the TopGadgets.pk full cone data sheet. Other types have no per-orifice flow data yet, so you enter the flow from your nozzle's chart.
 - **Flow at a different pressure** – flow changes with the square root of pressure.
 - **Pressure for a target flow** – the same rule turned around.
 - **Litres per acre / hectare** – from nozzle flow, speed and nozzle spacing, and backwards.

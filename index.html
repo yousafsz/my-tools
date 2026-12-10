@@ -35,6 +35,17 @@
 </header>
 
 <main>
+  <section aria-labelledby="t0">
+    <h2 id="t0">Nozzle type</h2>
+    <p class="hint">Pick your nozzle. Tools 1 and 2 use it to set the pressure rule and to warn you if your pressure is unusual for that nozzle.</p>
+    <div class="grid">
+      <div><label for="n-type">Nozzle type</label><select id="n-type"></select></div>
+      <div><label for="n-exp">Pressure exponent</label><input id="n-exp" type="number" inputmode="decimal" min="0.1" max="1" step="0.01" value="0.5"></div>
+    </div>
+    <p class="note" id="n-info" aria-live="polite"></p>
+    <p class="note">Exponent 0.5 is the standard square-root rule. You can change it if your nozzle maker gives a different figure.</p>
+  </section>
+
   <section aria-labelledby="t1">
     <h2 id="t1">1. Flow at a different pressure</h2>
     <p class="hint">Use the flow and pressure printed on your nozzle chart. Then enter the pressure you want to spray at.</p>
@@ -130,19 +141,48 @@
     return true;
   }
 
+  function type() { return C.getType($("n-type").value); }
+  // Air and air-and-liquid nozzles do not follow the pressure rule, so tools 1 and 2 give no number for them.
+  function notLiquid(id) {
+    var t = type();
+    if (t.mode === "liquid") return false;
+    bad(id, t.label + ": " + t.info + " Please use the maker's flow chart.");
+    return true;
+  }
+  function warn(t, label, pressure, unit) {
+    var w = C.rangeWarning(t, C.toBar(pressure, unit));
+    return w ? { tag: "div", cls: "err", text: "Heads up: " + label + " (" + fmt(pressure) + " " + unit + ") is " + w + " for this nozzle type." } : "";
+  }
   function a() {
-    var f = num("a-flow"), rp = num("a-rp"), np = num("a-np");
-    if (!positive(f, rp, np)) return bad("a-out", "Enter numbers above zero in all three boxes.");
-    var q = C.flowAtPressure(f, rp, np);
-    show("a-out", ["At ", np + " " + $("a-pu").value + " the nozzle gives ",
-      { tag: "strong", text: fmt(q) + " " + $("a-fu").value }, "."]);
+    if (notLiquid("a-out")) return;
+    var f = num("a-flow"), rp = num("a-rp"), np = num("a-np"), n = num("n-exp"), u = $("a-pu").value;
+    if (!positive(f, rp, np, n)) return bad("a-out", "Enter numbers above zero in all boxes, including the pressure exponent.");
+    var q = C.flowAtPressure(f, rp, np, n);
+    show("a-out", ["At ", np + " " + u + " the nozzle gives ",
+      { tag: "strong", text: fmt(q) + " " + $("a-fu").value }, "."].concat([warn(type(), "the new pressure", np, u), warn(type(), "the rated pressure", rp, u)].filter(Boolean)));
   }
   function b() {
-    var f = num("b-flow"), rp = num("b-rp"), w = num("b-want");
-    if (!positive(f, rp, w)) return bad("b-out", "Enter numbers above zero in all three boxes.");
-    var p = C.pressureForFlow(f, rp, w);
-    show("b-out", ["Set the pressure to ", { tag: "strong", text: fmt(p) + " " + $("b-pu").value }, "."]);
+    if (notLiquid("b-out")) return;
+    var f = num("b-flow"), rp = num("b-rp"), w = num("b-want"), n = num("n-exp"), u = $("b-pu").value;
+    if (!positive(f, rp, w, n)) return bad("b-out", "Enter numbers above zero in all boxes, including the pressure exponent.");
+    var p = C.pressureForFlow(f, rp, w, n);
+    show("b-out", ["Set the pressure to ", { tag: "strong", text: fmt(p) + " " + u }, "."]
+      .concat([warn(type(), "the pressure needed", p, u), warn(type(), "the rated pressure", rp, u)].filter(Boolean)));
   }
+  function pickType() {
+    var t = type();
+    if (t.exponent != null) $("n-exp").value = t.exponent;
+    $("n-exp").disabled = t.mode !== "liquid";
+    $("n-info").textContent = t.info;
+    a(); b();
+  }
+  C.NOZZLE_TYPES.forEach(function (t) {
+    var o = document.createElement("option");
+    o.value = t.id; o.textContent = t.label;
+    $("n-type").appendChild(o);
+  });
+  $("n-type").addEventListener("change", pickType);
+  $("n-exp").addEventListener("input", function () { a(); b(); });
   function c() {
     var f = num("c-flow"), s = num("c-speed"), sp = num("c-space");
     if (!positive(f, s, sp)) return bad("c-out", "Enter numbers above zero in all three boxes.");
@@ -179,7 +219,7 @@
       $(id).addEventListener(ev, function () { fns.forEach(function (fn) { fn(); }); });
     });
   });
-  a(); b(); c(); d(); e();
+  pickType(); c(); d(); e();
 })();
 </script>
 </body>

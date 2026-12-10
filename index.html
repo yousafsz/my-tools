@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spray Nozzle Flow Rate Calculator | Flow, Pressure and Application Rate</title>
+<meta name="description" content="Free spray nozzle calculator. Work out nozzle flow at any pressure, the pressure you need for a target flow, litres per acre or hectare, and how long a tank lasts.">
+<style>
+  :root { --green:#1b6b3a; --ink:#1d2a22; --line:#d5ddd8; --bg:#f4f7f5; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  header, main, footer { max-width:760px; margin:0 auto; padding:0 16px; }
+  header { padding-top:28px; }
+  h1 { font-size:1.6rem; margin:0 0 6px; }
+  h2 { font-size:1.2rem; margin:0 0 4px; }
+  .lead { margin:0 0 20px; color:#44544b; }
+  section { background:#fff; border:1px solid var(--line); border-radius:10px; padding:18px; margin-bottom:18px; }
+  .hint { margin:0 0 12px; font-size:.9rem; color:#55655c; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; }
+  label { display:block; font-size:.9rem; font-weight:600; margin-bottom:4px; }
+  input, select { width:100%; padding:9px 10px; font:inherit; border:1px solid #b9c5be; border-radius:6px; background:#fff; }
+  input:focus, select:focus { outline:2px solid var(--green); outline-offset:1px; }
+  .result { margin-top:14px; padding:12px 14px; background:#eaf4ee; border-left:4px solid var(--green); border-radius:6px; min-height:2.6em; }
+  .result strong { font-size:1.15rem; }
+  .result .err { color:#a12020; }
+  .note { font-size:.85rem; color:#55655c; }
+  footer { padding-bottom:36px; font-size:.9rem; color:#55655c; }
+  a { color:var(--green); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Spray Nozzle Flow Rate Calculator</h1>
+  <p class="lead">Four simple tools for sprayers. Type in your numbers and the answer appears straight away. Nothing is sent anywhere.</p>
+</header>
+
+<main>
+  <section aria-labelledby="t1">
+    <h2 id="t1">1. Flow at a different pressure</h2>
+    <p class="hint">Use the flow and pressure printed on your nozzle chart. Then enter the pressure you want to spray at.</p>
+    <div class="grid">
+      <div><label for="a-flow">Rated flow</label><input id="a-flow" type="number" inputmode="decimal" min="0" step="any" value="1.2"></div>
+      <div><label for="a-rp">Rated pressure</label><input id="a-rp" type="number" inputmode="decimal" min="0" step="any" value="3"></div>
+      <div><label for="a-np">New pressure</label><input id="a-np" type="number" inputmode="decimal" min="0" step="any" value="5"></div>
+      <div><label for="a-fu">Flow unit</label>
+        <select id="a-fu"><option>L/min</option><option>US gal/min</option></select></div>
+      <div><label for="a-pu">Pressure unit</label>
+        <select id="a-pu"><option>bar</option><option>psi</option><option>kPa</option></select></div>
+    </div>
+    <div class="result" id="a-out" aria-live="polite"></div>
+  </section>
+
+  <section aria-labelledby="t2">
+    <h2 id="t2">2. Pressure needed for a target flow</h2>
+    <p class="hint">Say how much each nozzle must give. This tells you the pressure to set.</p>
+    <div class="grid">
+      <div><label for="b-flow">Rated flow</label><input id="b-flow" type="number" inputmode="decimal" min="0" step="any" value="1.2"></div>
+      <div><label for="b-rp">Rated pressure</label><input id="b-rp" type="number" inputmode="decimal" min="0" step="any" value="3"></div>
+      <div><label for="b-want">Flow you want</label><input id="b-want" type="number" inputmode="decimal" min="0" step="any" value="1.5"></div>
+      <div><label for="b-pu">Pressure unit</label>
+        <select id="b-pu"><option>bar</option><option>psi</option><option>kPa</option></select></div>
+    </div>
+    <p class="note">Flow numbers must use the same unit (for example all L/min).</p>
+    <div class="result" id="b-out" aria-live="polite"></div>
+  </section>
+
+  <section aria-labelledby="t3">
+    <h2 id="t3">3. How much liquid per acre or hectare</h2>
+    <p class="hint">Enter your nozzle flow, driving speed and the gap between nozzles.</p>
+    <div class="grid">
+      <div><label for="c-flow">Flow per nozzle (L/min)</label><input id="c-flow" type="number" inputmode="decimal" min="0" step="any" value="1.2"></div>
+      <div><label for="c-speed">Speed (km/h)</label><input id="c-speed" type="number" inputmode="decimal" min="0" step="any" value="5"></div>
+      <div><label for="c-space">Nozzle spacing (metres)</label><input id="c-space" type="number" inputmode="decimal" min="0" step="any" value="0.5"></div>
+    </div>
+    <div class="result" id="c-out" aria-live="polite"></div>
+    <p class="hint" style="margin-top:16px">Or work backwards: enter the amount you want to apply, and get the flow each nozzle must give.</p>
+    <div class="grid">
+      <div><label for="d-rate">Wanted rate</label><input id="d-rate" type="number" inputmode="decimal" min="0" step="any" value="200"></div>
+      <div><label for="d-unit">Rate unit</label>
+        <select id="d-unit"><option value="acre">L/acre</option><option value="ha">L/hectare</option></select></div>
+    </div>
+    <p class="note">This uses the speed and spacing above.</p>
+    <div class="result" id="d-out" aria-live="polite"></div>
+  </section>
+
+  <section aria-labelledby="t4">
+    <h2 id="t4">4. How long does a tank last</h2>
+    <p class="hint">Uses the flow per nozzle from tool 3, and the rate it gives.</p>
+    <div class="grid">
+      <div><label for="e-tank">Tank size (litres)</label><input id="e-tank" type="number" inputmode="decimal" min="0" step="any" value="16"></div>
+      <div><label for="e-n">Number of nozzles</label><input id="e-n" type="number" inputmode="numeric" min="1" step="1" value="1"></div>
+    </div>
+    <div class="result" id="e-out" aria-live="polite"></div>
+  </section>
+
+  <p class="note">Nozzle flow follows the square-root rule, which is accurate enough for planning. Real nozzles vary a little, so check the maker's chart and test with a bucket and timer before you spray. Always follow the chemical label.</p>
+</main>
+
+<footer>
+  <p>Free tool by <a href="https://topgadgets.pk">TopGadgets.pk</a>.</p>
+</footer>
+
+<script src="calc.js"></script>
+<script>
+(function () {
+  "use strict";
+  var C = window.NozzleCalc;
+  function $(id) { return document.getElementById(id); }
+  function num(id) { var v = parseFloat($(id).value); return isFinite(v) ? v : NaN; }
+  function fmt(n) {
+    if (n >= 100) return n.toFixed(0);
+    if (n >= 10) return n.toFixed(1);
+    return n.toFixed(2);
+  }
+  // Build the result with textContent so nothing typed in is ever treated as HTML.
+  function show(id, parts) {
+    var box = $(id);
+    box.textContent = "";
+    parts.forEach(function (p) {
+      if (typeof p === "string") { box.appendChild(document.createTextNode(p)); return; }
+      var el = document.createElement(p.tag);
+      if (p.cls) el.className = p.cls;
+      el.textContent = p.text;
+      box.appendChild(el);
+    });
+  }
+  function bad(id, msg) { show(id, [{ tag: "span", cls: "err", text: msg }]); }
+  function positive() {
+    for (var i = 0; i < arguments.length; i++) if (!(arguments[i] > 0)) return false;
+    return true;
+  }
+
+  function a() {
+    var f = num("a-flow"), rp = num("a-rp"), np = num("a-np");
+    if (!positive(f, rp, np)) return bad("a-out", "Enter numbers above zero in all three boxes.");
+    var q = C.flowAtPressure(f, rp, np);
+    show("a-out", ["At ", np + " " + $("a-pu").value + " the nozzle gives ",
+      { tag: "strong", text: fmt(q) + " " + $("a-fu").value }, "."]);
+  }
+  function b() {
+    var f = num("b-flow"), rp = num("b-rp"), w = num("b-want");
+    if (!positive(f, rp, w)) return bad("b-out", "Enter numbers above zero in all three boxes.");
+    var p = C.pressureForFlow(f, rp, w);
+    show("b-out", ["Set the pressure to ", { tag: "strong", text: fmt(p) + " " + $("b-pu").value }, "."]);
+  }
+  function c() {
+    var f = num("c-flow"), s = num("c-speed"), sp = num("c-space");
+    if (!positive(f, s, sp)) return bad("c-out", "Enter numbers above zero in all three boxes.");
+    var ha = C.applicationRateLPerHa(f, s, sp);
+    show("c-out", [{ tag: "strong", text: fmt(C.lPerHaToLPerAcre(ha)) + " L/acre" },
+      "  (" + fmt(ha) + " L/hectare)"]);
+  }
+  function d() {
+    var r = num("d-rate"), s = num("c-speed"), sp = num("c-space");
+    if (!positive(r, s, sp)) return bad("d-out", "Enter numbers above zero, including speed and spacing above.");
+    var perHa = $("d-unit").value === "acre" ? C.lPerAcreToLPerHa(r) : r;
+    show("d-out", ["Each nozzle must give ", { tag: "strong", text: fmt(C.flowForRate(perHa, s, sp)) + " L/min" }, "."]);
+  }
+  function e() {
+    var tank = num("e-tank"), n = num("e-n"), f = num("c-flow"), s = num("c-speed"), sp = num("c-space");
+    if (!positive(tank, n, f, s, sp)) return bad("e-out", "Enter numbers above zero, including the values in tool 3.");
+    var rate = C.applicationRateLPerHa(f, s, sp);
+    var t = C.tankRun(tank, n, f, rate);
+    show("e-out", ["The tank lasts ", { tag: "strong", text: fmt(t.minutes) + " minutes" },
+      " and covers about ", { tag: "strong", text: fmt(t.acres) + " acres" },
+      " (" + fmt(t.hectares) + " ha). Total flow: " + fmt(t.totalFlowLPerMin) + " L/min."]);
+  }
+
+  var map = {
+    "a-flow": a, "a-rp": a, "a-np": a, "a-fu": a, "a-pu": a,
+    "b-flow": b, "b-rp": b, "b-want": b, "b-pu": b,
+    "c-flow": [c, d, e], "c-speed": [c, d, e], "c-space": [c, d, e],
+    "d-rate": d, "d-unit": d,
+    "e-tank": e, "e-n": e
+  };
+  Object.keys(map).forEach(function (id) {
+    var fns = [].concat(map[id]);
+    ["input", "change"].forEach(function (ev) {
+      $(id).addEventListener(ev, function () { fns.forEach(function (fn) { fn(); }); });
+    });
+  });
+  a(); b(); c(); d(); e();
+})();
+</script>
+</body>
+</html>

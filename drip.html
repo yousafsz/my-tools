@@ -85,13 +85,14 @@
       <p class="hint" style="margin-top:14px"><strong>Shop the parts at TopGadgets.pk</strong></p>
       <ul class="parts">
         <li><a href="https://topgadgets.pk/product/irrigation-supplies/16mm-ldpe-pipe-for-drip-irrigation-system/">16mm LDPE pipe for drip irrigation</a></li>
-        <li><a href="https://topgadgets.pk/product/irrigation-supplies/dripper-for-drip-irrigation-system/">Adjustable dripper</a></li>
+        <li data-only="direct"><a href="https://topgadgets.pk/product/irrigation-supplies/dripper-for-drip-irrigation-system/">Adjustable dripper</a></li>
         <li><a href="https://topgadgets.pk/product/irrigation-supplies/joiner-for-drip-irrigation-pipe/">16mm pipe joiner</a></li>
         <li><a href="https://topgadgets.pk/product/irrigation-supplies/drip-pipe-quick-connector-4-7mm-8-11mm/">Drip pipe quick connector</a></li>
         <li><a href="https://topgadgets.pk/product/irrigation-supplies/automatic-water-timer-for-garden-drip-irrigation/">Automatic water timer</a></li>
-        <li><a href="https://topgadgets.pk/product/irrigation-supplies/ldpe-pipe-drip-irrigation-home-gardening-kit/">LDPE pipe drip irrigation home gardening kit</a></li>
-        <li><a href="https://topgadgets.pk/product/irrigation-supplies/home-gardening-drip-irrigation-kit/">Home gardening drip irrigation kit</a></li>
+        <li data-only="direct"><a href="https://topgadgets.pk/product/irrigation-supplies/ldpe-pipe-drip-irrigation-home-gardening-kit/">LDPE pipe drip irrigation home gardening kit</a></li>
+        <li data-only="bubbler"><a href="https://topgadgets.pk/product/irrigation-supplies/home-gardening-drip-irrigation-kit/">Home gardening drip irrigation kit (with bubblers and small pipe)</a></li>
       </ul>
+      <p class="note" id="bubbler-note" hidden>Bubblers are not sold on their own yet. They come in our complete drip irrigation kit.</p>
     </div>
   </section>
 
@@ -174,6 +175,9 @@
     };
     var p = D.plan(input);
     $("parts").hidden = !!p.error;
+    var mode = $("emitter").value;
+    [].forEach.call(document.querySelectorAll("#parts li[data-only]"), function (el) { el.hidden = el.getAttribute("data-only") !== mode; });
+    $("bubbler-note").hidden = mode !== "bubbler";
     if (p.error) {
       var e = document.createElement("span"); e.className = "err"; e.textContent = p.error;
       out.appendChild(e); return;

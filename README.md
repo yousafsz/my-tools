@@ -15,3 +15,16 @@ No install, no internet needed after the page loads. You can also open `index.ht
 - **Tank run time** – how long a tank lasts and how much land it covers.
 
 The maths lives in `calc.js`. Results are for planning. Check the nozzle maker's chart, test with a bucket and timer, and follow the chemical label.
+
+## Drip Irrigation Calculator
+
+**Use it online: [yousafsz.github.io/my-tools/drip.html](https://yousafsz.github.io/my-tools/drip.html)** (by [TopGadgets.pk](https://topgadgets.pk))
+
+Plan a 16 mm LDPE drip line, in feet or metres.
+
+- **One row of plants** – number of plants, distance between plants, distance from the tap or timer to the first plant.
+- **Large area** – rows and columns, distance between rows, and a layout choice: a main line with one 16 mm line per row, or one long line that turns at each row.
+- **Drippers** – drippers per plant, small pipe for each dripper, spare pipe.
+- **Results** – 16 mm pipe, small pipe, drippers, end plugs, tees, elbows, quick connector, pipe holders, water flow, water per watering, and 400 m pipe rolls.
+
+The maths lives in `drip-calc.js`. Results are estimates for planning. Lay the pipe out and measure again before you cut.

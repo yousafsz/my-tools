@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drip Irrigation Calculator: 16mm LDPE Pipe Length, Drippers and Fittings</title>
+<meta name="description" content="Free drip irrigation calculator. Enter your plants, spacing and tap distance to get the 16mm LDPE pipe length, small pipe, drippers, fittings and water use. Works for one row or a large area with rows and columns.">
+<style>
+  :root { --green:#1b6b3a; --ink:#1d2a22; --line:#d5ddd8; --bg:#f4f7f5; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin:0; font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  header, main, footer { max-width:760px; margin:0 auto; padding:0 16px; }
+  header { padding-top:28px; }
+  h1 { font-size:1.6rem; margin:0 0 6px; }
+  h2 { font-size:1.2rem; margin:0 0 4px; }
+  .lead { margin:0 0 20px; color:#44544b; }
+  section { background:#fff; border:1px solid var(--line); border-radius:10px; padding:18px; margin-bottom:18px; }
+  .hint { margin:0 0 12px; font-size:.9rem; color:#55655c; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; }
+  label { display:block; font-size:.9rem; font-weight:600; margin-bottom:4px; }
+  input, select { width:100%; padding:9px 10px; font:inherit; border:1px solid #b9c5be; border-radius:6px; background:#fff; }
+  input:focus, select:focus { outline:2px solid var(--green); outline-offset:1px; }
+  .result { margin-top:14px; padding:12px 14px; background:#eaf4ee; border-left:4px solid var(--green); border-radius:6px; min-height:2.6em; }
+  .result ul { margin:6px 0 0; padding-left:20px; }
+  .result li { margin:3px 0; }
+  .result strong { font-size:1.05rem; }
+  .result .err { color:#a12020; }
+  .note { font-size:.85rem; color:#55655c; }
+  nav { margin:0 0 16px; font-size:.9rem; }
+  .parts { margin:6px 0 0; padding-left:20px; }
+  footer { padding-bottom:36px; font-size:.9rem; color:#55655c; }
+  a { color:var(--green); }
+</style>
+</head>
+<body>
+<header>
+  <nav><a href="index.html">Spray Nozzle Calculator</a> &middot; <strong>Drip Irrigation Calculator</strong></nav>
+  <h1>Drip Irrigation Calculator</h1>
+  <p class="lead">Plan a 16 mm LDPE drip line. Enter your garden and see how much pipe, how many drippers and fittings you need, and how much water it uses. Nothing is sent anywhere.</p>
+</header>
+
+<main>
+  <section aria-labelledby="s1">
+    <h2 id="s1">1. Your garden</h2>
+    <div class="grid">
+      <div><label for="unit">Measure in</label>
+        <select id="unit"><option value="ft">Feet</option><option value="m">Metres</option></select></div>
+      <div><label for="mode">Garden type</label>
+        <select id="mode"><option value="line">One row of plants</option><option value="grid">Large area: rows and columns</option></select></div>
+    </div>
+    <div class="grid" style="margin-top:12px">
+      <div id="f-plants"><label for="plants">Number of plants</label><input id="plants" type="number" inputmode="numeric" min="1" step="1" value="20"></div>
+      <div id="f-rows" hidden><label for="rows">Number of rows</label><input id="rows" type="number" inputmode="numeric" min="1" step="1" value="4"></div>
+      <div id="f-cols" hidden><label for="cols">Plants in each row (columns)</label><input id="cols" type="number" inputmode="numeric" min="1" step="1" value="10"></div>
+      <div><label for="sp">Distance between plants <span class="u">(ft)</span></label><input id="sp" type="number" inputmode="decimal" min="0" step="any" value="3"></div>
+      <div id="f-rs" hidden><label for="rs">Distance between rows <span class="u">(ft)</span></label><input id="rs" type="number" inputmode="decimal" min="0" step="any" value="3"></div>
+      <div><label for="tap"><span id="tap-label">Tap or timer to the first plant</span> <span class="u">(ft)</span></label><input id="tap" type="number" inputmode="decimal" min="0" step="any" value="15"></div>
+      <div id="f-layout" hidden><label for="layout">Pipe layout</label>
+        <select id="layout"><option value="main">Main line, one 16 mm line per row</option><option value="snake">One long line that turns at each row</option></select></div>
+      <div id="f-gap" hidden><label for="gap">Main line to first plant in each row <span class="u">(ft)</span></label><input id="gap" type="number" inputmode="decimal" min="0" step="any" value="0"></div>
+    </div>
+    <p class="note" id="layout-note" hidden></p>
+  </section>
+
+  <section aria-labelledby="s2">
+    <h2 id="s2">2. Drippers and bubblers</h2>
+    <p class="hint">Each dripper sits at the plant and connects to the 16 mm line with a short piece of small pipe.</p>
+    <div class="grid">
+      <div><label for="per">Drippers per plant</label><input id="per" type="number" inputmode="numeric" min="1" step="1" value="1"></div>
+      <div><label for="small">Small pipe for each dripper <span class="u">(ft)</span></label><input id="small" type="number" inputmode="decimal" min="0" step="any" value="2"></div>
+      <div><label for="flow">Flow of one dripper (litres/hour)</label><input id="flow" type="number" inputmode="decimal" min="0" step="any" value="7"></div>
+      <div><label for="extra">Spare pipe (%)</label><input id="extra" type="number" inputmode="decimal" min="0" max="100" step="any" value="10"></div>
+      <div><label for="mins">Watering time (minutes)</label><input id="mins" type="number" inputmode="decimal" min="0" step="any" value="30"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="s3">
+    <h2 id="s3">3. What you need</h2>
+    <div class="result" id="out" aria-live="polite"></div>
+    <p class="note">Quantities are estimates for planning. Lay the pipe out and measure again before you cut. Fittings are counted for the layout you chose.</p>
+    <div id="parts" hidden>
+      <p class="hint" style="margin-top:14px"><strong>Shop the parts at TopGadgets.pk</strong></p>
+      <ul class="parts">
+        <li><a href="https://topgadgets.pk/product/irrigation-supplies/16mm-ldpe-pipe-for-drip-irrigation-system/">16mm LDPE pipe for drip irrigation</a></li>
+        <li><a href="https://topgadgets.pk/product/irrigation-supplies/dripper-for-drip-irrigation-system/">Adjustable dripper</a></li>
+        <li><a href="https://topgadgets.pk/product/irrigation-supplies/joiner-for-drip-irrigation-pipe/">16mm pipe joiner</a></li>
+        <li><a href="https://topgadgets.pk/product/irrigation-supplies/drip-pipe-quick-connector-4-7mm-8-11mm/">Drip pipe quick connector</a></li>
+        <li><a href="https://topgadgets.pk/product/irrigation-supplies/automatic-water-timer-for-garden-drip-irrigation/">Automatic water timer</a></li>
+        <li><a href="https://topgadgets.pk/product/irrigation-supplies/ldpe-pipe-drip-irrigation-home-gardening-kit/">LDPE pipe drip irrigation home gardening kit</a></li>
+        <li><a href="https://topgadgets.pk/product/irrigation-supplies/home-gardening-drip-irrigation-kit/">Home gardening drip irrigation kit</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <p class="note">On long lines, or with low water pressure, the last drippers can give less water. A small booster pump helps. Follow the maker's guidance for your pipe and drippers.</p>
+</main>
+
+<footer>
+  <p>Free tool by <a href="https://topgadgets.pk">TopGadgets.pk</a>.</p>
+</footer>
+
+<script src="drip-calc.js"></script>
+<script>
+(function () {
+  "use strict";
+  var D = window.DripCalc;
+  function $(id) { return document.getElementById(id); }
+  function num(id) { var v = parseFloat($(id).value); return isFinite(v) ? v : NaN; }
+  function r(n, d) { var f = Math.pow(10, d); return Math.round(n * f) / f; }
+  function fmt(n) { return n >= 100 ? String(Math.round(n)) : String(r(n, 1)); }
+  function unit() { return $("unit").value; }
+  function len(m) { return fmt(D.fromM(m, "ft")) + " ft (" + fmt(m) + " m)"; }
+
+  var LENGTH_IDS = ["sp", "rs", "tap", "gap", "small"];
+
+  function syncVisibility() {
+    var grid = $("mode").value === "grid";
+    $("f-plants").hidden = grid;
+    ["f-rows", "f-cols", "f-rs", "f-layout"].forEach(function (id) { $(id).hidden = !grid; });
+    $("f-gap").hidden = !(grid && $("layout").value === "main");
+    $("tap-label").textContent = grid ? "Tap or timer to the start of the first row" : "Tap or timer to the first plant";
+    var note = $("layout-note");
+    note.hidden = !grid;
+    note.textContent = grid
+      ? ($("layout").value === "main"
+          ? "A main line keeps water pressure even across a large area. It needs tee fittings."
+          : "One long line uses fewer fittings, but the last rows get less water on long runs. The pipe length is the same unless you add a gap.")
+      : "";
+  }
+
+  function changeUnit() {
+    var to = unit(), from = to === "ft" ? "m" : "ft";
+    LENGTH_IDS.forEach(function (id) {
+      var v = num(id);
+      if (!isNaN(v)) $(id).value = r(D.fromM(D.toM(v, from), to), 4);
+    });
+    var label = to === "ft" ? "(ft)" : "(m)";
+    [].forEach.call(document.querySelectorAll(".u"), function (el) { el.textContent = label; });
+  }
+
+  function li(parent, parts) {
+    var item = document.createElement("li");
+    parts.forEach(function (p) {
+      if (typeof p === "string") item.appendChild(document.createTextNode(p));
+      else { var s = document.createElement("strong"); s.textContent = p.b; item.appendChild(s); }
+    });
+    parent.appendChild(item);
+  }
+
+  function calc() {
+    var out = $("out");
+    out.textContent = "";
+    var u = unit();
+    var grid = $("mode").value === "grid";
+    var input = {
+      mode: grid ? "grid" : "line",
+      plants: num("plants"), rows: num("rows"), cols: num("cols"),
+      plantSpacingM: D.toM(num("sp"), u), rowSpacingM: D.toM(num("rs"), u),
+      tapDistM: D.toM(num("tap"), u), gapM: D.toM(num("gap") || 0, u),
+      layout: $("layout").value,
+      perPlant: num("per"), smallEachM: D.toM(num("small"), u),
+      extraPct: num("extra"), flowLph: num("flow"), minutes: num("mins")
+    };
+    var p = D.plan(input);
+    $("parts").hidden = !!p.error;
+    if (p.error) {
+      var e = document.createElement("span"); e.className = "err"; e.textContent = p.error;
+      out.appendChild(e); return;
+    }
+    var head = document.createElement("div");
+    head.appendChild(document.createTextNode("For "));
+    var hs = document.createElement("strong"); hs.textContent = p.plants + " plants";
+    head.appendChild(hs);
+    head.appendChild(document.createTextNode(" and " + p.drippers + " drippers:"));
+    out.appendChild(head);
+    var ul = document.createElement("ul");
+    li(ul, ["16 mm LDPE pipe: ", { b: len(p.pipeWithSpareM) }, " including " + fmt(input.extraPct) + "% spare (" + len(p.pipeM) + " measured)"]);
+    li(ul, ["Small pipe for the drippers: ", { b: len(p.smallWithSpareM) }]);
+    li(ul, ["Adjustable drippers or bubblers: ", { b: String(p.drippers) }]);
+    li(ul, ["End plugs: ", { b: String(p.plugs) }]);
+    if (p.tees) li(ul, ["16 mm tee connectors: ", { b: String(p.tees) }]);
+    if (p.elbows) li(ul, ["16 mm elbows: ", { b: String(p.elbows) }, grid && input.layout === "snake" ? " (two for each turn; skip them if you bend the pipe gently)" : ""]);
+    li(ul, ["Quick connector for the tap: ", { b: "1" }]);
+    li(ul, ["Pipe holders: ", { b: String(p.holders) }, " (one every 5 ft, the same as our 50 ft kit)"]);
+    li(ul, ["Dripper punch tool: ", { b: "1" }]);
+    out.appendChild(ul);
+    var w = document.createElement("div");
+    w.style.marginTop = "10px";
+    w.appendChild(document.createTextNode("Water: "));
+    var ws = document.createElement("strong"); ws.textContent = fmt(p.flowLph) + " litres/hour (" + r(p.flowLpm, 2) + " L/min)";
+    w.appendChild(ws);
+    w.appendChild(document.createTextNode(" with every dripper open. Your tap or pump must supply at least this. One " + fmt(input.minutes) +
+      "-minute watering uses " + fmt(p.litresPerWatering) + " litres, " + r(p.litresPerPlant, 1) + " litres for each plant."));
+    out.appendChild(w);
+    var buy = document.createElement("div");
+    buy.style.marginTop = "10px";
+    var smallJob = p.pipeWithSpareM <= 50 * D.FT && p.drippers <= 20;
+    buy.textContent = smallJob
+      ? "Small job: our LDPE pipe drip irrigation home gardening kit includes 50 ft of 16 mm pipe and 20 drippers."
+      : "Our 16 mm LDPE pipe comes in 400 m (1300 ft) rolls: you need " + p.rolls + " roll" + (p.rolls > 1 ? "s" : "") + " for this layout.";
+    out.appendChild(buy);
+  }
+
+  ["mode", "layout"].forEach(function (id) { $(id).addEventListener("change", function () { syncVisibility(); calc(); }); });
+  $("unit").addEventListener("change", function () { changeUnit(); calc(); });
+  ["plants", "rows", "cols", "sp", "rs", "tap", "gap", "per", "small", "flow", "extra", "mins"].forEach(function (id) {
+    $(id).addEventListener("input", calc);
+  });
+  syncVisibility();
+  calc();
+})();
+</script>
+</body>
+</html>

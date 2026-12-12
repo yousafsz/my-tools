@@ -65,11 +65,13 @@
 
   <section aria-labelledby="s2">
     <h2 id="s2">2. Drippers and bubblers</h2>
-    <p class="hint">Each dripper sits at the plant and connects to the 16 mm line with a short piece of small pipe.</p>
+    <p class="hint" id="emitter-hint"></p>
     <div class="grid">
-      <div><label for="per">Drippers per plant</label><input id="per" type="number" inputmode="numeric" min="1" step="1" value="1"></div>
-      <div><label for="small">Small pipe for each dripper <span class="u">(ft)</span></label><input id="small" type="number" inputmode="decimal" min="0" step="any" value="2"></div>
-      <div><label for="flow">Flow of one dripper (litres/hour)</label><input id="flow" type="number" inputmode="decimal" min="0" step="any" value="7"></div>
+      <div><label for="emitter">Type of emitter</label>
+        <select id="emitter"><option value="bubbler">Bubbler on 6 mm small pipe</option><option value="direct">Dripper straight into the 16 mm pipe</option></select></div>
+      <div><label for="per" id="per-label">Bubblers per plant</label><input id="per" type="number" inputmode="numeric" min="1" step="1" value="1"></div>
+      <div id="f-small"><label for="small">6 mm small pipe for each bubbler <span class="u">(ft)</span></label><input id="small" type="number" inputmode="decimal" min="0" step="any" value="2"></div>
+      <div><label for="flow" id="flow-label">Flow of one bubbler (litres/hour)</label><input id="flow" type="number" inputmode="decimal" min="0" step="any" value="7"></div>
       <div><label for="extra">Spare pipe (%)</label><input id="extra" type="number" inputmode="decimal" min="0" max="100" step="any" value="10"></div>
       <div><label for="mins">Watering time (minutes)</label><input id="mins" type="number" inputmode="decimal" min="0" step="any" value="30"></div>
     </div>
@@ -115,6 +117,13 @@
   var LENGTH_IDS = ["sp", "rs", "tap", "gap", "small"];
 
   function syncVisibility() {
+    var direct = $("emitter").value === "direct";
+    $("f-small").hidden = direct;
+    $("per-label").textContent = direct ? "Drippers per plant" : "Bubblers per plant";
+    $("flow-label").textContent = "Flow of one " + (direct ? "dripper" : "bubbler") + " (litres/hour)";
+    $("emitter-hint").textContent = direct
+      ? "A dripper pushes straight into a small hole punched in the 16 mm pipe. No small pipe is needed."
+      : "A small connector goes into a hole punched in the 16 mm pipe. A 6 mm pipe then runs from the connector to the bubbler at the plant.";
     var grid = $("mode").value === "grid";
     $("f-plants").hidden = grid;
     ["f-rows", "f-cols", "f-rs", "f-layout"].forEach(function (id) { $(id).hidden = !grid; });
@@ -159,6 +168,7 @@
       plantSpacingM: D.toM(num("sp"), u), rowSpacingM: D.toM(num("rs"), u),
       tapDistM: D.toM(num("tap"), u), gapM: D.toM(num("gap") || 0, u),
       layout: $("layout").value,
+      emitter: $("emitter").value,
       perPlant: num("per"), smallEachM: D.toM(num("small"), u),
       extraPct: num("extra"), flowLph: num("flow"), minutes: num("mins")
     };
@@ -172,37 +182,42 @@
     head.appendChild(document.createTextNode("For "));
     var hs = document.createElement("strong"); hs.textContent = p.plants + " plants";
     head.appendChild(hs);
-    head.appendChild(document.createTextNode(" and " + p.drippers + " drippers:"));
+    head.appendChild(document.createTextNode(" and " + p.drippers + (p.bubbler ? " bubblers:" : " drippers:")));
     out.appendChild(head);
     var ul = document.createElement("ul");
     li(ul, ["16 mm LDPE pipe: ", { b: len(p.pipeWithSpareM) }, " including " + fmt(input.extraPct) + "% spare (" + len(p.pipeM) + " measured)"]);
-    li(ul, ["Small pipe for the drippers: ", { b: len(p.smallWithSpareM) }]);
-    li(ul, ["Adjustable drippers or bubblers: ", { b: String(p.drippers) }]);
+    if (p.bubbler) li(ul, ["6 mm small pipe for the bubblers: ", { b: len(p.smallWithSpareM) }]);
+    li(ul, [p.bubbler ? "Adjustable bubblers: " : "Adjustable drippers: ", { b: String(p.drippers) }]);
+    if (p.bubbler) li(ul, ["Small connectors for the 16 mm pipe (one for each bubbler): ", { b: String(p.startConnectors) }]);
     li(ul, ["End plugs: ", { b: String(p.plugs) }]);
     if (p.tees) li(ul, ["16 mm tee connectors: ", { b: String(p.tees) }]);
     if (p.elbows) li(ul, ["16 mm elbows: ", { b: String(p.elbows) }, grid && input.layout === "snake" ? " (two for each turn; skip them if you bend the pipe gently)" : ""]);
     li(ul, ["Quick connector for the tap: ", { b: "1" }]);
     li(ul, ["Pipe holders: ", { b: String(p.holders) }, " (one every 5 ft, the same as our 50 ft kit)"]);
-    li(ul, ["Dripper punch tool: ", { b: "1" }]);
+    li(ul, ["Punch tool for the holes: ", { b: "1" }]);
     out.appendChild(ul);
     var w = document.createElement("div");
     w.style.marginTop = "10px";
     w.appendChild(document.createTextNode("Water: "));
     var ws = document.createElement("strong"); ws.textContent = fmt(p.flowLph) + " litres/hour (" + r(p.flowLpm, 2) + " L/min)";
     w.appendChild(ws);
-    w.appendChild(document.createTextNode(" with every dripper open. Your tap or pump must supply at least this. One " + fmt(input.minutes) +
+    w.appendChild(document.createTextNode(" with every " + (p.bubbler ? "bubbler" : "dripper") + " open. Your tap or pump must supply at least this. One " + fmt(input.minutes) +
       "-minute watering uses " + fmt(p.litresPerWatering) + " litres, " + r(p.litresPerPlant, 1) + " litres for each plant."));
     out.appendChild(w);
     var buy = document.createElement("div");
     buy.style.marginTop = "10px";
-    var smallJob = p.pipeWithSpareM <= 50 * D.FT && p.drippers <= 20;
+    var smallJob = p.bubbler
+      ? p.pipeWithSpareM <= 40 * D.FT && p.drippers <= 15
+      : p.pipeWithSpareM <= 50 * D.FT && p.drippers <= 20;
     buy.textContent = smallJob
-      ? "Small job: our LDPE pipe drip irrigation home gardening kit includes 50 ft of 16 mm pipe and 20 drippers."
+      ? (p.bubbler
+          ? "Small job: our home gardening drip irrigation kit (15 plants) includes 40 ft of 16 mm pipe, 15 adjustable bubblers and 25 ft of small pipe."
+          : "Small job: our LDPE pipe drip irrigation home gardening kit includes 50 ft of 16 mm pipe and 20 drippers.")
       : "Our 16 mm LDPE pipe comes in 400 m (1300 ft) rolls: you need " + p.rolls + " roll" + (p.rolls > 1 ? "s" : "") + " for this layout.";
     out.appendChild(buy);
   }
 
-  ["mode", "layout"].forEach(function (id) { $(id).addEventListener("change", function () { syncVisibility(); calc(); }); });
+  ["mode", "layout", "emitter"].forEach(function (id) { $(id).addEventListener("change", function () { syncVisibility(); calc(); }); });
   $("unit").addEventListener("change", function () { changeUnit(); calc(); });
   ["plants", "rows", "cols", "sp", "rs", "tap", "gap", "per", "small", "flow", "extra", "mins"].forEach(function (id) {
     $(id).addEventListener("input", calc);

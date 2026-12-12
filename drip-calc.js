@@ -33,8 +33,10 @@
   //                               or to the start of the first row (grid)
   //   gapM                        grid + "main" layout: distance from the main line to the first plant of each row
   //   layout                      grid mode: "main" (one 16 mm line per row off a main line) or "snake" (one long line)
+  //   emitter                     "direct": dripper pushed straight into a hole punched in the 16 mm pipe (no small pipe)
+  //                               "bubbler": small connector in the 16 mm pipe, then 6 mm pipe to the bubbler (default)
   //   perPlant                    drippers (bubblers) per plant
-  //   smallEachM                  small (6 mm) pipe from the 16 mm line to each dripper
+  //   smallEachM                  bubbler only: 6 mm pipe from the 16 mm line to each bubbler
   //   extraPct                    spare pipe, in percent
   //   flowLph                     litres per hour of one dripper
   //   minutes                     length of one watering, in minutes
@@ -52,7 +54,8 @@
     if (!isLength(i.tapDistM, true)) return { error: "Enter the distance from the tap (0 or more)." };
     if (grid && !isLength(i.gapM || 0, true)) return { error: "The gap to the first plant must be 0 or more." };
     if (!isCount(i.perPlant)) return { error: "Drippers per plant must be a whole number, 1 or more." };
-    if (!isLength(i.smallEachM, true)) return { error: "Small pipe length per dripper must be 0 or more." };
+    var bubbler = i.emitter !== "direct";
+    if (bubbler && !isLength(i.smallEachM, true)) return { error: "Small pipe length per dripper must be 0 or more." };
     if (!(isLength(i.extraPct, true) && i.extraPct <= 100)) return { error: "Spare pipe must be between 0 and 100 percent." };
     if (!isLength(i.flowLph)) return { error: "Enter the dripper flow in litres per hour." };
     if (!isLength(i.minutes)) return { error: "Enter the watering time in minutes." };
@@ -82,7 +85,7 @@
 
     var drippers = plants * i.perPlant;
     var spare = 1 + i.extraPct / 100;
-    var smallM = drippers * i.smallEachM;
+    var smallM = bubbler ? drippers * i.smallEachM : 0;
     var flowLph = drippers * i.flowLph;
 
     return {
@@ -91,6 +94,8 @@
       pipeM: pipeM,
       pipeWithSpareM: pipeM * spare,
       smallM: smallM,
+      startConnectors: bubbler ? drippers : 0,
+      bubbler: bubbler,
       smallWithSpareM: smallM * spare,
       plugs: plugs,
       tees: tees,
